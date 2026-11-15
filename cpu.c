@@ -19,7 +19,7 @@ bool cpu_step(CPU *cpu) {
     int8_t offset;
     uint8_t low, high, val;
     uint8_t z_flag, n_flag, h_flag, c_flag;
-    uint8_t old_z, old_n, old_h, old_c;
+    uint8_t old_z, old_n, old_c;
     uint16_t result ,target, return_address;
     uint32_t bigresult;
     bool is_zero, carry;
@@ -77,16 +77,95 @@ bool cpu_step(CPU *cpu) {
             cpu->A |= (old_c == 0x10) ? 0x80: 0x00;
             cpu->F = (c_flag == 0x01) ? 0x10: 0x00;
             break;
-        case 0xCB:  //PREFIX CB
+        case 0xCB: {  //PREFIX CB (All 256 bit/shift/rotate instructions)
             cb_opcode = read_byte(cpu->PC++);
-            switch (cb_opcode) {
-                default:
-                    printf("Command doesn't exist on 0xCB prefixed. Opcode: 0x%02X\n", cb_opcode);
-                    return 1;
+            uint8_t reg_idx = cb_opcode & 0x07;
+            uint8_t bit_op  = (cb_opcode >> 3) & 0x07;
+            uint8_t category = cb_opcode >> 6;
+
+            switch (reg_idx) {
+                case 0: val = cpu->B; break;
+                case 1: val = cpu->C; break;
+                case 2: val = cpu->D; break;
+                case 3: val = cpu->E; break;
+                case 4: val = cpu->H; break;
+                case 5: val = cpu->L; break;
+                case 6: val = read_byte(cpu->HL); break;
+                case 7: val = cpu->A; break;
+            }
+
+            switch (category) {
+                case 0: // Turning and Swapping (RLC, RRC, RL, RR, SLA, SRA, SWAP, SRL)
+                    switch (bit_op) {
+                        case 0: // RLC
+                            c_flag = (val & 0x80) ? 0x10 : 0x00;
+                            val = (val << 1) | (c_flag >> 4);
+                            break;
+                        case 1: // RRC
+                            c_flag = (val & 0x01) ? 0x10 : 0x00;
+                            val = (val >> 1) | (c_flag << 3);
+                            break;
+                        case 2: // RL
+                            old_c = (cpu->F & 0x10) ? 0x01 : 0x00;
+                            c_flag = (val & 0x80) ? 0x10 : 0x00;
+                            val = (val << 1) | old_c;
+                            break;
+                        case 3: // RR
+                            old_c = (cpu->F & 0x10) ? 0x80 : 0x00;
+                            c_flag = (val & 0x01) ? 0x10 : 0x00;
+                            val = (val >> 1) | old_c;
+                            break;
+                        case 4: // SLA
+                            c_flag = (val & 0x80) ? 0x10 : 0x00;
+                            val <<= 1;
+                            break;
+                        case 5: // SRA (İşaret bitini/7. biti korur)
+                            c_flag = (val & 0x01) ? 0x10 : 0x00;
+                            val = (val >> 1) | (val & 0x80);
+                            break;
+                        case 6: // SWAP (Üst ve alt 4 biti yer değiştirir)
+                            c_flag = 0x00;
+                            val = ((val & 0x0F) << 4) | ((val & 0xF0) >> 4);
+                            break;
+                        case 7: // SRL (0. biti Carry'ye atar, 7. biti 0 yapar)
+                            c_flag = (val & 0x01) ? 0x10 : 0x00;
+                            val >>= 1;
+                            break;
+                    }
+                    z_flag = (val == 0x00) ? 0x80 : 0x00;
+                    cpu->F = z_flag | c_flag; // N = 0, H = 0
+                    break;
+
+                case 1: // BIT b, r
+                    z_flag = ((val & (1 << bit_op)) == 0) ? 0x80 : 0x00;
+                    old_c = cpu->F & 0x10;
+                    cpu->F = z_flag | 0x20 | old_c;
+                    break;
+
+                case 2: // RES b, r
+                    val &= ~(1 << bit_op);
+                    break;
+
+                case 3: // SET b, r
+                    val |= (1 << bit_op);
                     break;
             }
-            break;
 
+            // BIT Commands
+            if (category != 1) {
+                switch (reg_idx) {
+                    case 0: cpu->B = val; break;
+                    case 1: cpu->C = val; break;
+                    case 2: cpu->D = val; break;
+                    case 3: cpu->E = val; break;
+                    case 4: cpu->H = val; break;
+                    case 5: cpu->L = val; break;
+                    case 6: write_byte(cpu->HL, val); break;
+                    case 7: cpu->A = val; break;
+                }
+            }
+            break;
+        }
         // ==========================================
         // 3. LOAD / DATA TRANSFER (LD) INSTRUCTIONS ALL DONE
         // ==========================================

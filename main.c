@@ -7,7 +7,7 @@ int main() {
 
     CPU cpu;
     
-    load_rom("gb-test-roms-master/cpu_instrs/individual/01-special.gb");
+    load_rom("gb-test-roms-master/cpu_instrs/individual/02-interrupts.gb");
 
     cpu_init(&cpu);
     
