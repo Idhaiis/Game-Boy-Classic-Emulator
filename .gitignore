@@ -7,3 +7,4 @@ build/
 *.o
 *.obj
 cmake-build-debug/gb-test-roms-master/
+cmake-build-debug/

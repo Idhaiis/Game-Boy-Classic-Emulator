@@ -7,11 +7,12 @@ int main() {
 
     CPU cpu;
     
-    load_rom("gb-test-roms-master/cpu_instrs/individual/02-interrupts.gb");
+    load_rom("gb-test-roms-master/cpu_instrs/individual/01-special.gb");
 
     cpu_init(&cpu);
     
-    while (cpu_step(&cpu) == 0) {
+    while (!cpu.stopped) {
+        cpu_step(&cpu);
     }
 
     return 0;

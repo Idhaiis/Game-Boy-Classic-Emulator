@@ -41,9 +41,10 @@ typedef struct {
     uint16_t PC;
     bool IME;   //Interrupt Master Enable
     bool halt;
+    bool stopped;
 } CPU;
 
 void cpu_init(CPU *cpu);
-bool cpu_step(CPU *cpu);
+int8_t cpu_step(CPU *cpu);
 
 #endif
