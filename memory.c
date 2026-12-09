@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "memory.h"
+#include "timer.h"
 
 uint8_t memory[65536] = {0};
 
@@ -18,11 +19,19 @@ bool load_rom(char rom_directory[]) {
 }
 
 uint8_t read_byte(uint16_t address) {
+    if (address == 0xFF04) {
+        return read_IC(); 
+    }
     return memory[address];
 }
 
 void write_byte(uint16_t address, uint8_t value) {
-    memory[address] = value;
+    if (address == 0xFF04) {
+        timer_reset();
+        memory[address] = 0;
+    } else {
+        memory[address] = value;
+    }
 
     if (address == 0xFF02 && value == 0x81) {   //It's for Blargg's test roms.
         char c = memory[0xFF01];

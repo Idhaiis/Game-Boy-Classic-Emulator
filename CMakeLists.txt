@@ -11,4 +11,7 @@ add_executable(GBEmulator
         main.c
         main.h
         memory.c
-        memory.h)
+        memory.h
+        timer.c
+        timer.h)
+

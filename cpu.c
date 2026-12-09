@@ -15,7 +15,7 @@ void cpu_init(CPU *cpu) {
 
 int8_t cpu_step(CPU *cpu) {
     
-    int8_t cycles = 0;
+    uint8_t cycles = 0;
     int8_t offset;
     uint8_t low, high, val;
     uint8_t z_flag, n_flag, h_flag, c_flag;
@@ -27,8 +27,8 @@ int8_t cpu_step(CPU *cpu) {
     uint8_t opcode = read_byte(cpu->PC++);
     
     if (cpu->halt == true) {
-        cycles = 3;
-        return -1;
+        cycles = 4;
+        return cycles;
     }
     //printf("Current CPU: | AF: 0x%04X | BC: 0x%04X | DE: 0x%04X | HL: 0x%04X | SP: 0x%04X | PC: 0x%04X | opcode: 0x%02X\n", cpu->AF, cpu->BC, cpu->DE, cpu->HL, cpu->SP, cpu->PC-1, opcode);
 
@@ -1954,6 +1954,7 @@ int8_t cpu_step(CPU *cpu) {
             printf("Command doesn't exist. Opcode: 0x%02X\n", opcode);
             cpu->stopped = true;
             break;
+
     }
     return cycles;
 }
