@@ -29,7 +29,11 @@ void write_byte(uint16_t address, uint8_t value) {
     if (address == 0xFF04) {
         timer_reset();
         memory[address] = 0;
-    } else {
+    } else if (address == 0xFF07) {
+        TAC_read(value);
+        memory[address] = value;
+    }
+    else {
         memory[address] = value;
     }
 
