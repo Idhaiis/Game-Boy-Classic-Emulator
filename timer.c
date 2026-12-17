@@ -16,12 +16,11 @@ void timer_init(void) {
 void timer_step(uint8_t cycle) {
     InternalCounter += cycle;
     TIMA_step();
-    return;
 }
 
 void TIMA_step(void) {
     if (is_TIMA) {
-        if ((InternalCounter && TIMA_speed) != ((InternalCounter-1) && TIMA_speed)) {
+        if ((InternalCounter & TIMA_speed) != ((InternalCounter-1) & TIMA_speed)) {
             memory[0xFF05]++;
             TIMA = memory[0xFF05];
         }
@@ -33,20 +32,20 @@ void TIMA_step(void) {
 }
 
 void TAC_read(uint8_t value) {
-    if (value && 0x04 == 0x04) {
+    if ((value & 0x04) == 0x04) {
         is_TIMA = true;
     } else {
         is_TIMA = false;
     }
 
-    if (value && 0x03 == 0x00) {
-        TIMA_speed = 0x0100;
-    } else if (value && 0x03 == 0x01) {
-        TIMA_speed = 0x0004;
-    } else if (value && 0x03 == 0x02) {
+    if ((value & 0x03) == 0x00) {
+        TIMA_speed = 0x0200;
+    } else if ((value & 0x03) == 0x01) {
+        TIMA_speed = 0x0008;
+    } else if ((value & 0x03) == 0x02) {
         TIMA_speed = 0x0020;
-    } else if (value && 0x03 == 0x03) {
-        TIMA_speed = 0x0040;
+    } else if ((value & 0x03) == 0x03) {
+        TIMA_speed = 0x0080;
     }
 }
 
@@ -56,5 +55,4 @@ uint8_t read_IC(void) {
 
 void timer_reset(void) {
     InternalCounter = 0;
-    return;
 }
